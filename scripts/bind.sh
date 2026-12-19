@@ -7,11 +7,11 @@ KEY_COMBO="${1:-SUPER + SHIFT + S}"
 if [ "${1:-}" = "--apply" ]; then
   KEY_COMBO="${2:-SUPER + SHIFT + S}"
 fi
-LINE="o.bind(\"$KEY_COMBO\", \"Circle to Search\", \"omarchy-shell circlesearch start\") -- sid.circle-search"
+LINE="o.bind(\"$KEY_COMBO\", \"Circle to Search\", \"omarchy-shell circlesearch start\") -- circle-search"
 
 if [ "${1:-}" = "--apply" ]; then
   [ -f "$BINDINGS_FILE" ] || { echo "Не найден файл: $BINDINGS_FILE" >&2; exit 1; }
-  if grep -q "sid.circle-search" "$BINDINGS_FILE"; then
+  if grep -q "circle-search" "$BINDINGS_FILE"; then
     echo "Бинд уже добавлен в $BINDINGS_FILE"
     exit 0
   fi

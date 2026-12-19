@@ -4,7 +4,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "sid.circle-search"
+  moduleName: "circle-search"
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight

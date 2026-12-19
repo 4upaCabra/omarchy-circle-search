@@ -1,4 +1,4 @@
-# Circle to Search для Omarchy (`sid.circle-search`)
+# Circle to Search для Omarchy (`circle-search`)
 
 Нативный плагин Omarchy/Hyprland (Quickshell `service` + `bar-widget`) в минималистичном стиле Omarchy:
 
@@ -20,13 +20,13 @@
 
 ```bash
 omarchy plugin add https://github.com/4upaCabra/omarchy-circle-search.git --enable
-~/.config/omarchy/plugins/sid.circle-search/scripts/bind.sh --apply
+~/.config/omarchy/plugins/circle-search/scripts/bind.sh --apply
 ```
 
 Обновление плагина:
 
 ```bash
-omarchy plugin update sid.circle-search
+omarchy plugin update circle-search
 ```
 
 ## Для разработки
@@ -34,7 +34,7 @@ omarchy plugin update sid.circle-search
 ```bash
 git clone https://github.com/4upaCabra/omarchy-circle-search.git
 cd omarchy-circle-search
-ln -sfn "$PWD" ~/.config/omarchy/plugins/sid.circle-search
-omarchy plugin enable sid.circle-search
+ln -sfn "$PWD" ~/.config/omarchy/plugins/circle-search
+omarchy plugin enable circle-search
 ./scripts/bind.sh --apply
 ```

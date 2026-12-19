@@ -1,4 +1,4 @@
-# План реализации плагина «Circle to Search» для Omarchy (`sid.circle-search`)
+# План реализации плагина «Circle to Search» для Omarchy (`circle-search`)
 
 ## 1. Утверждённая концепция
 
