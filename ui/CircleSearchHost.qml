@@ -2,9 +2,16 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import qs.Commons as Commons
 
 Scope {
   id: host
+
+  Commons.Translations {
+    id: i18n
+    directory: Qt.resolvedUrl("../i18n")
+  }
+  readonly property alias strings: i18n
 
   // idle | capturing | selecting | selected | settings_only
   property string phase: "idle"
@@ -45,8 +52,23 @@ Scope {
 
   property var missingDeps: []
 
+  function sanitizePlainText(value) {
+    return String(value || "")
+      .replace(/[\u0000-\u001F\u007F]+/g, " ")
+      .replace(/</g, "‹")
+      .replace(/>/g, "›")
+      .trim()
+      .slice(0, 400)
+  }
+
   function notify(msg) {
-    Quickshell.execDetached(["notify-send", "-a", "Circle to Search", "Circle to Search", msg])
+    Quickshell.execDetached([
+      "omarchy-notification-send",
+      "--app-name", "Circle to Search",
+      "-g", "󰍉",
+      "Circle to Search",
+      sanitizePlainText(msg)
+    ])
   }
 
   function findFocusedScreen() {
@@ -120,7 +142,7 @@ Scope {
       return
     }
     if (missingDeps.length > 0) {
-      notify("Не хватает утилит: " + missingDeps.join(", "))
+      notify(i18n.t("notify.missingDeps").arg(missingDeps.join(", ")))
       return
     }
     readConfig()
@@ -206,7 +228,7 @@ Scope {
     copyImgProc.command = [captureScript, "copy-image", activeCrop]
     copyImgProc.running = true
     if (shouldClose) hideOverlayKeepFiles()
-    else statusBanner = "Изображение скопировано в буфер"
+    else statusBanner = i18n.t("status.copiedImage")
   }
 
   function saveCropImage(closeOverlay) {
@@ -232,7 +254,7 @@ Scope {
     copyTextProc.command = [captureScript, "copy-text"]
     copyTextProc.stdinEnabled = true
     copyTextProc.running = true
-    statusBanner = "Текст скопирован в буфер"
+    statusBanner = i18n.t("status.copiedText")
   }
 
   function askGemini(promptText, newWindowOverride) {
@@ -252,7 +274,7 @@ Scope {
     var webPayload = {
       provider: "gemini_webapp",
       image_path: cropPath,
-      prompt: userPrompt || (cfg.geminiDefaultPrompt || "Объясни, что на картинке"),
+      prompt: userPrompt || (cfg.geminiDefaultPrompt || i18n.t("gemini.defaultPrompt")),
       new_window: useNew
     }
     webappProc.cleanupFiles = [shotPath, cropPath]
@@ -326,15 +348,15 @@ Scope {
             host.cfg = Object.assign({}, host.cfg, parsed)
             host.cfgSaveState = "saved"
             host.cfgSaveError = ""
-            host.statusBanner = "Настройки сохранены"
-            host.notify("Настройки Circle to Search сохранены")
+            host.statusBanner = i18n.t("status.settingsSaved")
+            host.notify(i18n.t("notify.settingsSaved"))
           } else {
             host.cfgSaveState = "error"
-            host.cfgSaveError = (parsed && parsed.error) ? String(parsed.error) : "Не удалось сохранить настройки"
+            host.cfgSaveError = (parsed && parsed.error) ? String(parsed.error) : i18n.t("settings.saveFailed")
           }
         } catch (e) {
           host.cfgSaveState = "error"
-          host.cfgSaveError = "Ошибка разбора ответа config.py"
+          host.cfgSaveError = i18n.t("notify.configParseError")
         }
       }
     }
@@ -351,7 +373,7 @@ Scope {
     onExited: function(code) {
       if (code !== 0 && host.cfgSaveState === "saving") {
         host.cfgSaveState = "error"
-        if (!host.cfgSaveError) host.cfgSaveError = "config.py завершился с кодом " + code
+        if (!host.cfgSaveError) host.cfgSaveError = i18n.t("notify.configExitError").arg(code)
       }
     }
   }
@@ -370,14 +392,14 @@ Scope {
           host.shotPath = p
           host.phase = "selecting"
         } else {
-          host.notify("Не удалось снять скриншот монитора")
+          host.notify(i18n.t("notify.shotFailed"))
           host.reset()
         }
       }
     }
     onExited: function(code) {
       if (code !== 0 && host.phase === "capturing") {
-        host.notify("Ошибка grim при захвате экрана")
+        host.notify(i18n.t("notify.grimFailed"))
         host.reset()
       }
     }
@@ -440,13 +462,13 @@ Scope {
       onStreamFinished: {
         try {
           var res = JSON.parse(text || "{}")
-          if (!res.ok) webappProc.lastError = String(res.error || "Ошибка отправки в Gemini")
+          if (!res.ok) webappProc.lastError = String(res.error || i18n.t("notify.geminiFailed"))
         } catch (e) {}
       }
     }
     onExited: function(code) {
       if (code !== 0 || webappProc.lastError) {
-        host.notify(webappProc.lastError || "Не удалось вставить фрагмент в Gemini")
+        host.notify(webappProc.lastError || i18n.t("notify.geminiFailed"))
       }
       var files = webappProc.cleanupFiles
       webappProc.cleanupFiles = []
@@ -464,13 +486,13 @@ Scope {
       onStreamFinished: {
         try {
           var res = JSON.parse(text || "{}")
-          if (!res.ok) searchProc.lastError = String(res.error || "Ошибка поиска по изображению")
+          if (!res.ok) searchProc.lastError = String(res.error || i18n.t("notify.searchFailed"))
         } catch (e) {}
       }
     }
     onExited: function(code) {
       if (code !== 0 || searchProc.lastError) {
-        host.notify(searchProc.lastError || "Не удалось открыть поиск по изображению")
+        host.notify(searchProc.lastError || i18n.t("notify.searchFailed"))
       }
       var files = searchProc.cleanupFiles
       searchProc.cleanupFiles = []
@@ -487,9 +509,9 @@ Scope {
     stdout: StdioCollector { waitForEnd: true }
     onExited: function(code) {
       if (code === 0 && copyImgProc.notifyOnDone) {
-        host.notify("Изображение скопировано в буфер")
+        host.notify(i18n.t("status.copiedImage"))
       } else if (code !== 0) {
-        host.notify("Не удалось скопировать изображение в буфер")
+        host.notify(i18n.t("notify.copyFailed"))
       }
       var files = copyImgProc.cleanupFiles
       copyImgProc.cleanupFiles = []
@@ -505,14 +527,15 @@ Scope {
       onStreamFinished: {
         var dest = String(text || "").trim()
         if (dest) {
-          if (host.phase !== "idle") host.statusBanner = "Сохранено: " + dest
-          host.notify("Сохранено: " + dest)
+          var msg = i18n.t("status.savedTo").arg(dest)
+          if (host.phase !== "idle") host.statusBanner = msg
+          host.notify(msg)
         }
       }
     }
     onExited: function(code) {
       if (code !== 0) {
-        host.notify("Не удалось сохранить изображение")
+        host.notify(i18n.t("notify.saveFailed"))
       }
       var files = saveImgProc.cleanupFiles
       saveImgProc.cleanupFiles = []

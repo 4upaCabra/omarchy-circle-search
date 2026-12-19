@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -86,15 +87,33 @@ def launch_browser(url: str) -> None:
     )
 
 
+def sanitize_notification_text(message: str, max_len: int = 400) -> str:
+    cleaned = re.sub(r"[\x00-\x1f\x7f]+", " ", str(message or ""))
+    cleaned = cleaned.replace("<", "‹").replace(">", "›").strip()
+    return cleaned[:max_len]
+
+
 def notify(message: str) -> None:
-    if shutil.which("notify-send"):
-        subprocess.Popen(
-            ["notify-send", "-a", "Circle to Search", "Circle to Search", message],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,
-        )
+    safe_msg = sanitize_notification_text(message)
+    if shutil.which("omarchy-notification-send"):
+        cmd = [
+            "omarchy-notification-send",
+            "--app-name", "Circle to Search",
+            "-g", "󰍉",
+            "Circle to Search",
+            safe_msg,
+        ]
+    elif shutil.which("notify-send"):
+        cmd = ["notify-send", "-a", "Circle to Search", "Circle to Search", safe_msg]
+    else:
+        return
+    subprocess.Popen(
+        cmd,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
 
 
 def open_image_target(

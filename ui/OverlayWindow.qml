@@ -382,7 +382,7 @@ PanelWindow {
           textFormat: Text.PlainText
           anchors.verticalCenter: parent.verticalCenter
           text: (host && host.statusBanner) ? host.statusBanner
-            : (win.hasSelection ? "Enter — поиск · Shift+Enter — Gemini · Ctrl+C / Ctrl+S · Esc — выход" : "Выделите область рамкой · Esc — отмена")
+            : (host ? host.strings.t(win.hasSelection ? "hint.selected" : "hint.select") : "")
           color: win.fgColor
           font.family: win.uiFont
           font.pixelSize: win.uiFontSmall

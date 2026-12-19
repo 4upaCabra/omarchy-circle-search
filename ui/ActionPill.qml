@@ -26,15 +26,13 @@ Rectangle {
   readonly property bool promptFocused: promptOpen && promptInput.activeFocus
 
   readonly property var searchOptions: [
-    { id: "google_lens", label: "Google Lens" },
-    { id: "yandex", label: "Яндекс" }
+    { id: "google_lens" },
+    { id: "yandex" }
   ]
 
-  function labelFor(list, id, fallback) {
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id === id) return list[i].label
-    }
-    return fallback
+  function engineLabel(id) {
+    if (id === "yandex") return host ? host.strings.t("engine.yandex") : "Yandex"
+    return "Google Lens"
   }
 
   function triggerGemini() {
@@ -126,7 +124,7 @@ Rectangle {
 
           Text {
             textFormat: Text.PlainText
-            text: "Поиск: " + pill.labelFor(pill.searchOptions, pill.selectedEngine, "Google Lens")
+            text: host ? host.strings.t("action.searchPrefix").arg(pill.engineLabel(pill.selectedEngine)) : "Google Lens"
             color: pill.bgSurface
             font.family: pill.uiFont
             font.pixelSize: pill.uiFontBody
@@ -229,7 +227,7 @@ Rectangle {
           id: qrLbl
           textFormat: Text.PlainText
           anchors.centerIn: parent
-          text: "QR: " + ((host && host.qrItems.length > 0) ? String(host.qrItems[0]).slice(0, 18) : "")
+          text: host ? host.strings.t("action.qrPrefix").arg((host.qrItems.length > 0) ? String(host.qrItems[0]).slice(0, 18) : "") : ""
           color: pill.fgColor
           font.family: pill.uiFont
           font.pixelSize: pill.uiFontSmall
@@ -256,7 +254,7 @@ Rectangle {
           id: copyLbl
           textFormat: Text.PlainText
           anchors.centerIn: parent
-          text: "Копировать"
+          text: host ? host.strings.t("action.copy") : ""
           color: pill.fgColor
           font.family: pill.uiFont
           font.pixelSize: pill.uiFontSmall
@@ -278,7 +276,7 @@ Rectangle {
           id: saveLbl
           textFormat: Text.PlainText
           anchors.centerIn: parent
-          text: "Сохранить"
+          text: host ? host.strings.t("action.save") : ""
           color: pill.fgColor
           font.family: pill.uiFont
           font.pixelSize: pill.uiFontSmall
@@ -335,7 +333,7 @@ Rectangle {
             id: optTxt
             textFormat: Text.PlainText
             anchors.centerIn: parent
-            text: modelData.label
+            text: pill.engineLabel(modelData.id)
             color: modelData.id === pill.selectedEngine ? pill.bgSurface : pill.fgColor
             font.family: pill.uiFont
             font.pixelSize: pill.uiFontSmall
@@ -359,8 +357,8 @@ Rectangle {
       spacing: 6
       Repeater {
         model: [
-          { newWin: false, label: "В открытом окне" },
-          { newWin: true, label: "В новом окне" }
+          { newWin: false, key: "gemini.openWindow" },
+          { newWin: true, key: "gemini.newWindow" }
         ]
         delegate: Rectangle {
           required property var modelData
@@ -372,7 +370,7 @@ Rectangle {
             id: winOptTxt
             textFormat: Text.PlainText
             anchors.centerIn: parent
-            text: modelData.label
+            text: host ? host.strings.t(modelData.key) : ""
             color: modelData.newWin === pill.openNewGeminiWindow ? pill.bgSurface : pill.fgColor
             font.family: pill.uiFont
             font.pixelSize: pill.uiFontSmall
@@ -424,7 +422,7 @@ Rectangle {
               textFormat: Text.PlainText
               anchors.fill: parent
               verticalAlignment: Text.AlignVCenter
-              text: (host && host.cfg && host.cfg.geminiDefaultPrompt) ? host.cfg.geminiDefaultPrompt : "Объясни, что на картинке"
+              text: (host && host.cfg && host.cfg.geminiDefaultPrompt) ? host.cfg.geminiDefaultPrompt : (host ? host.strings.t("gemini.defaultPrompt") : "")
               color: pill.mutedColor
               font.family: pill.uiFont
               font.pixelSize: pill.uiFontSmall
@@ -443,7 +441,7 @@ Rectangle {
           Text {
             textFormat: Text.PlainText
             anchors.centerIn: parent
-            text: "→"
+            text: Commons.I18n.rightToLeft ? "←" : "→"
             color: pill.bgSurface
             font.family: pill.uiFont
             font.pixelSize: pill.uiFontSub
@@ -461,9 +459,9 @@ Rectangle {
         spacing: 6
         Repeater {
           model: [
-            { label: "Объясни", prompt: "Объясни, что на картинке" },
-            { label: "Что это?", prompt: "Что это на выделенном фрагменте? Назови точно и кратко." },
-            { label: "Переведи", prompt: "Переведи весь текст на картинке на русский язык." }
+            { labelKey: "preset.explain.label", promptKey: "preset.explain.prompt" },
+            { labelKey: "preset.what.label", promptKey: "preset.what.prompt" },
+            { labelKey: "preset.translate.label", promptKey: "preset.translate.prompt" }
           ]
           delegate: Rectangle {
             required property var modelData
@@ -475,7 +473,7 @@ Rectangle {
               id: preTxt
               textFormat: Text.PlainText
               anchors.centerIn: parent
-              text: modelData.label
+              text: host ? host.strings.t(modelData.labelKey) : ""
               color: pill.fgColor
               font.family: pill.uiFont
               font.pixelSize: pill.uiFontSmall
@@ -484,7 +482,8 @@ Rectangle {
               anchors.fill: parent
               cursorShape: Qt.PointingHandCursor
               onClicked: {
-                promptInput.text = modelData.prompt
+                if (!host) return
+                promptInput.text = host.strings.t(modelData.promptKey)
                 pill.triggerGemini()
               }
             }

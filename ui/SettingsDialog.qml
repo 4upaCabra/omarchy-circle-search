@@ -38,10 +38,10 @@ Rectangle {
     draftGeminiNewWindow = c.geminiNewWindow === true
     draftCloseAfterBrowser = c.closeAfterBrowserSearch !== false
 
-    searchDelayInput.text = String(c.searchAutoPasteDelaySec !== undefined ? c.searchAutoPasteDelaySec : 2.2)
+    searchDelayInput.text = Commons.I18n.formatNumber(c.searchAutoPasteDelaySec !== undefined ? Number(c.searchAutoPasteDelaySec) : 2.2, 1)
     geminiWebappUrlInput.text = c.geminiWebappUrl || "https://gemini.google.com/app?hl=ru"
-    geminiPromptInput.text = c.geminiDefaultPrompt || "Объясни, что на картинке"
-    geminiDelayInput.text = String(c.geminiLaunchDelaySec !== undefined ? c.geminiLaunchDelaySec : 2.5)
+    geminiPromptInput.text = c.geminiDefaultPrompt || (host ? host.strings.t("gemini.defaultPrompt") : "")
+    geminiDelayInput.text = Commons.I18n.formatNumber(c.geminiLaunchDelaySec !== undefined ? Number(c.geminiLaunchDelaySec) : 2.5, 1)
 
     userDirty = false
     awaitingSaveClose = false
@@ -113,7 +113,7 @@ Rectangle {
           textFormat: Text.PlainText
           width: parent.width - 26
           anchors.verticalCenter: parent.verticalCenter
-          text: "Настройки Circle to Search"
+          text: host ? host.strings.t("settings.title") : ""
           color: dlg.fgColor
           font.family: dlg.uiFont
           font.pixelSize: dlg.uiFontHeading
@@ -144,7 +144,7 @@ Rectangle {
       // Search engine default
       Text {
         textFormat: Text.PlainText
-        text: "Поисковик по умолчанию (буфер обмена + браузер, без загрузки в облако)"
+        text: host ? host.strings.t("settings.searchSection") : ""
         color: dlg.mutedColor
         font.family: dlg.uiFont
         font.pixelSize: dlg.uiFontSmall
@@ -155,8 +155,8 @@ Rectangle {
         spacing: 6
         Repeater {
           model: [
-            { id: "google_lens", label: "Google Lens" },
-            { id: "yandex", label: "Яндекс" }
+            { id: "google_lens" },
+            { id: "yandex" }
           ]
           delegate: Rectangle {
             required property var modelData
@@ -166,7 +166,7 @@ Rectangle {
               id: seTxt
               textFormat: Text.PlainText
               anchors.centerIn: parent
-              text: modelData.label
+              text: modelData.id === "yandex" ? (host ? host.strings.t("engine.yandex") : "Yandex") : "Google Lens"
               color: dlg.draftSearchEngine === modelData.id ? dlg.bgSurface : dlg.fgColor
               font.family: dlg.uiFont
               font.pixelSize: dlg.uiFontSmall
@@ -207,7 +207,7 @@ Rectangle {
           Text {
             textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
-            text: "Автовставка в поисковик (Ctrl+V)"
+            text: host ? host.strings.t("settings.searchAutoPaste") : ""
             color: dlg.fgColor
             font.family: dlg.uiFont
             font.pixelSize: dlg.uiFontBody
@@ -221,7 +221,7 @@ Rectangle {
           Text {
             textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
-            text: "Пауза (сек):"
+            text: host ? host.strings.t("settings.pauseSec") : ""
             color: dlg.mutedColor
             font.family: dlg.uiFont
             font.pixelSize: dlg.uiFontSmall
@@ -247,7 +247,7 @@ Rectangle {
       // Gemini Web App settings
       Text {
         textFormat: Text.PlainText
-        text: "Веб-приложение Gemini (вставка картинки + сообщения без API)"
+        text: host ? host.strings.t("settings.geminiSection") : ""
         color: dlg.mutedColor
         font.family: dlg.uiFont
         font.pixelSize: dlg.uiFontSmall
@@ -269,7 +269,7 @@ Rectangle {
             textFormat: Text.PlainText
             anchors.fill: parent
             verticalAlignment: Text.AlignVCenter
-            text: "URL веб-приложения Gemini"
+            text: host ? host.strings.t("settings.geminiUrlPlaceholder") : ""
             color: dlg.mutedColor
             font.family: dlg.uiFont
             font.pixelSize: dlg.uiFontSmall
@@ -294,7 +294,7 @@ Rectangle {
             textFormat: Text.PlainText
             anchors.fill: parent
             verticalAlignment: Text.AlignVCenter
-            text: "Сообщение по умолчанию"
+            text: host ? host.strings.t("settings.geminiPromptPlaceholder") : ""
             color: dlg.mutedColor
             font.family: dlg.uiFont
             font.pixelSize: dlg.uiFontSmall
@@ -326,7 +326,7 @@ Rectangle {
           Text {
             textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
-            text: "Отправлять автоматически (Enter)"
+            text: host ? host.strings.t("settings.geminiAutoSend") : ""
             color: dlg.fgColor
             font.family: dlg.uiFont
             font.pixelSize: dlg.uiFontBody
@@ -339,7 +339,7 @@ Rectangle {
           Text {
             textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
-            text: "Пауза старта (сек):"
+            text: host ? host.strings.t("settings.launchPauseSec") : ""
             color: dlg.mutedColor
             font.family: dlg.uiFont
             font.pixelSize: dlg.uiFontSmall
@@ -380,7 +380,7 @@ Rectangle {
         Text {
           textFormat: Text.PlainText
           anchors.verticalCenter: parent.verticalCenter
-          text: "Открывать новое окно Gemini для каждого запроса"
+          text: host ? host.strings.t("settings.geminiNewWindow") : ""
           color: dlg.fgColor
           font.family: dlg.uiFont
           font.pixelSize: dlg.uiFontBody
@@ -405,7 +405,7 @@ Rectangle {
         }
         Text {
           textFormat: Text.PlainText
-          text: "Закрывать после браузера"
+          text: host ? host.strings.t("settings.closeAfterBrowser") : ""
           color: dlg.fgColor
           font.family: dlg.uiFont
           font.pixelSize: dlg.uiFontSmall
@@ -425,9 +425,9 @@ Rectangle {
           elide: Text.ElideRight
           text: {
             if (!host) return ""
-            if (host.cfgSaveState === "saving") return "Сохранение..."
-            if (host.cfgSaveState === "saved") return "✓ Сохранено в ~/.config/circle-search/config.json"
-            if (host.cfgSaveState === "error") return "Ошибка: " + (host.cfgSaveError || "не удалось сохранить")
+            if (host.cfgSaveState === "saving") return host.strings.t("settings.saving")
+            if (host.cfgSaveState === "saved") return host.strings.t("settings.savedPath")
+            if (host.cfgSaveState === "error") return host.strings.t("settings.saveError").arg(host.cfgSaveError || host.strings.t("settings.saveFailed"))
             return ""
           }
           color: {
@@ -450,7 +450,7 @@ Rectangle {
             Text {
               textFormat: Text.PlainText
               anchors.centerIn: parent
-              text: "Закрыть"
+              text: host ? host.strings.t("settings.close") : ""
               color: dlg.fgColor
               font.family: dlg.uiFont
               font.pixelSize: dlg.uiFontBody
@@ -463,7 +463,7 @@ Rectangle {
             Text {
               textFormat: Text.PlainText
               anchors.centerIn: parent
-              text: (host && host.cfgSaveState === "saving") ? "Сохранение..." : "Сохранить"
+              text: (host && host.cfgSaveState === "saving") ? host.strings.t("settings.saving") : (host ? host.strings.t("settings.save") : "")
               color: dlg.bgSurface
               font.family: dlg.uiFont
               font.pixelSize: dlg.uiFontBody

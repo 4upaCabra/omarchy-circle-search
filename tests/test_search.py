@@ -99,6 +99,19 @@ class TestSearch(unittest.TestCase):
         self.assertFalse(search.is_safe_http_url("file:///etc/passwd"))
         self.assertFalse(search.is_safe_http_url("javascript:alert(1)"))
 
+    def test_notify_prefers_omarchy_notification_send_with_sanitized_text(self):
+        with mock.patch.object(
+            search.shutil,
+            "which",
+            side_effect=lambda name: "/usr/bin/omarchy-notification-send" if name == "omarchy-notification-send" else None,
+        ), mock.patch.object(search.subprocess, "Popen") as m_popen:
+            search.notify('<img src="https://example.invalid/x"> done')
+            m_popen.assert_called_once()
+            cmd = m_popen.call_args[0][0]
+            self.assertEqual(cmd[0], "omarchy-notification-send")
+            self.assertNotIn("<", cmd[-1])
+            self.assertNotIn(">", cmd[-1])
+
 
 if __name__ == "__main__":
     unittest.main()
