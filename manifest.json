@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "sid.circle-search",
+  "name": "Circle to Search",
+  "version": "0.1.0",
+  "author": "sid",
+  "license": "MIT",
+  "description": "Freeze screen, select any region with a frame, and send to Google Lens/Yandex (auto-paste), Gemini Web App, or QR.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Circle to Search",
+    "description": "Freeze screen and select any area to search, ask Gemini, or read QR",
+    "category": "Tools",
+    "defaultSection": "right",
+    "allowMultiple": false
+  }
+}

@@ -1,0 +1,5 @@
+module ui
+CircleSearchHost 1.0 CircleSearchHost.qml
+OverlayWindow 1.0 OverlayWindow.qml
+ActionPill 1.0 ActionPill.qml
+SettingsDialog 1.0 SettingsDialog.qml
